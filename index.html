@@ -3205,7 +3205,9 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
       els.eventScene.classList.add('has-image');
     };
     els.eventScene.prepend(img);
-    img.src = 'gif-preview/compressed/' + name + '.webp';
+    img.src = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'gif-preview/compressed/' + name + '.webp'
+      : 'gif-preview/compressed/' + name + '.gif';
   }
 
   function openModal(opts) {
