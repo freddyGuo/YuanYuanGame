@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="4 岁宝宝也能玩的本地热座糖果大富翁：点一次大按钮、不用认字、不用算数。">
-<title>源源大冒险 · 4 岁宝宝的快乐棋盘</title>
+<title>源源大冒险</title>
 <style>
 /* =========================================================
    一、糖果色板与全局基础
@@ -525,6 +525,11 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
   inset: 0;
   z-index: 1;
   overflow: hidden;
+  background-color: #ffe9c7;
+  background-image: url("./start.png");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
 }
 .game-col {
   width: 100%;
@@ -832,12 +837,14 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
 .board-wrap.dragging .cell { animation-play-state: paused; }
 .board {
   display: grid;
-  /* 竖屏 6 列紧凑排布：格子更小、一屏能看到更多行，靠上下拖动浏览 */
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* 竖屏 5 列蛇形排布，限制单格尺寸更小巧，增大行距与列距让箭头更清晰 */
+  --board-row-gap: clamp(40px, 9vw, 54px);
+  --board-col-gap: clamp(28px, 6.8vw, 40px);
+  grid-template-columns: repeat(5, minmax(0, clamp(46px, 12.8vw, 64px)));
   justify-content: center;
   align-items: center;
-  gap: clamp(6px, 2vw, 12px) clamp(4px, 1.4vw, 9px);
-  padding: 6px 5px;
+  gap: var(--board-row-gap) var(--board-col-gap);
+  padding: 8px 10px;
   width: 100%;
   max-width: 620px;
   margin: 0 auto;
@@ -872,19 +879,21 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
 .cell-num {
   position: absolute;
   top: 2px;
-  left: 3px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 2;
-  min-width: 13px;
-  padding: 0 3px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .93);
-  border: 1px solid rgba(59, 42, 94, .45);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid rgba(22, 156, 70, .45);
   text-align: center;
-  font-size: 8px;
+  font-size: clamp(11px, 3vw, 14px);
   font-weight: 900;
-  line-height: 1.3;
+  line-height: 1.25;
   letter-spacing: 0;
-  color: #2f2350;
+  color: #169c46;
+  white-space: nowrap;
 }
 .cell-icon {
   position: relative;
@@ -902,7 +911,7 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
   filter: none;
 }
 .cell[data-type="start"] .cell-num,
-.cell[data-type="finish"] .cell-num { font-size: 7px; letter-spacing: 0; padding: 0 3px; }
+.cell[data-type="finish"] .cell-num { font-size: clamp(9px, 2.4vw, 11px); letter-spacing: 0; padding: 0 4px; }
 .cell[data-type="gift"] { outline: 2px dashed rgba(133, 74, 0, .55); outline-offset: -6px; }
 .cell[data-type="road"] { --cell-edge: var(--road-edge); border-width: 1.5px; box-shadow: 0 2px 0 rgba(59, 42, 94, .1); }
 .cell[data-type="finish"] {
@@ -925,6 +934,33 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
 }
 .cell[data-type="finish"] .cell-icon { font-size: clamp(20px, 7vw, 34px); z-index: 1; }
 .cell[data-type="finish"] .cell-num { z-index: 2; background: #fff; }
+
+/* 格子之间的蛇形方向箭头（精准落在行列间距中点） */
+.cell-arrow {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font-size: clamp(10px, 2.8vw, 13px);
+  font-weight: 900;
+  line-height: 1;
+  color: #ff7a00;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, .95), 0 0 4px rgba(255, 255, 255, .85);
+}
+.cell-arrow.right {
+  top: 50%;
+  right: calc(-0.5 * var(--board-col-gap) - 2px);
+  transform: translate(50%, -50%);
+}
+.cell-arrow.left {
+  top: 50%;
+  left: calc(-0.5 * var(--board-col-gap) - 2px);
+  transform: translate(-50%, -50%);
+}
+.cell-arrow.down {
+  left: 50%;
+  bottom: calc(-0.5 * var(--board-row-gap) - 2px);
+  transform: translate(-50%, 50%);
+}
 
 /* 当前玩家所在格：金色呼吸光圈 */
 .cell.active-cell {
@@ -1737,7 +1773,7 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
   .chip-name { display: none; }
   .chip-line1, .chip-line2 { font-size: 11px; gap: 2px; }
   .chip-pos { font-size: 11px; padding: 0 4px; }
-  .board { max-width: 470px; gap: 10px clamp(8px, 3vw, 18px); }
+  .board { max-width: 560px; --board-row-gap: 42px; --board-col-gap: clamp(28px, 5.5vw, 44px); }
   .cell-icon { font-size: clamp(15px, 3.6vw, 26px); }
   .btn-action { min-height: 80px; font-size: 24px; border-radius: 24px; box-shadow: 0 6px 0 #d98b00; }
   .btn-action:active:not(:disabled) { box-shadow: 0 2px 0 #d98b00; }
@@ -2015,7 +2051,7 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
   /* =========================================================
      一、基础常量与配置
      ========================================================= */
-  const COLS = 6;                 // 蛇形棋盘每行格数（竖屏 6 列，格子更小、可上下拖动浏览）
+  const COLS = 5;                 // 蛇形棋盘每行 5 格
   const MAX_CHAIN = 2;            // 单回合最多连锁触发次数（再掷 / 前进 / 后退 / 小坑后退）
   const STEP_MS = 230;            // 棋子每走一格用时（毫秒）
   const SEED = 20260601;          // 固定随机种子：每次打开，棋盘布局一致
@@ -2723,6 +2759,23 @@ button:focus-visible { outline: 4px solid #1d7fff; outline-offset: 4px; }
       const tokensEl = document.createElement('div');
       tokensEl.className = 'tokens';
       el.appendChild(tokensEl);
+
+      // 除最后一格外，在相邻格子间显示蛇形前进方向箭头
+      if (i < boardData.length - 1) {
+        const arrowEl = document.createElement('span');
+        let dir = 'right';
+        let symbol = '▶';
+        if (inRow === COLS - 1) {
+          dir = 'down';
+          symbol = '▼';
+        } else if (row % 2 === 1) {
+          dir = 'left';
+          symbol = '◀';
+        }
+        arrowEl.className = 'cell-arrow ' + dir;
+        arrowEl.textContent = symbol;
+        el.appendChild(arrowEl);
+      }
 
       els.board.appendChild(el);
       cellEls.push(el);
